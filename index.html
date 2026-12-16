@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRIMSON VAULT // ระบบเก็บเงิน & คู่หูอัจฉริยะ</title>
+
+    <!-- PWA Meta & Theme Configuration -->
+    <meta name="theme-color" content="#0b0b0d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CRIMSON VAULT">
+
+    <!-- Fonts & Tailwind CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans Thai"', 'Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#0b0b0d',
+                        carbon: '#141418',
+                        steel: '#1f1f26',
+                        crimson: {
+                            400: '#f87171',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            900: '#7f1d1d',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        :root {
+            color-scheme: dark;
+        }
+
+        body {
+            background-color: #0b0b0d;
+            color: #f4f4f5;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(220, 38, 38, 0.14), transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(239, 68, 68, 0.09), transparent 38%),
+                linear-gradient(to bottom, rgba(11, 11, 13, 0.96), rgba(11, 11, 13, 1));
+        }
+
+        .cyber-card {
+            background: linear-gradient(155deg, rgba(20, 20, 24, 0.94), rgba(14, 14, 18, 0.98));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .crimson-glow-border {
+            border-color: rgba(239, 68, 68, 0.35);
+            box-shadow: 0 0 28px rgba(220, 38, 38, 0.16);
+        }
+
+        /* Chibi Breathing & Blinking Animations */
+        @keyframes chibiBreathing {
+            0%, 100% { transform: scaleY(1) scaleX(1); }
+            50% { transform: scaleY(1.022) scaleX(0.992); }
+        }
+
+        @keyframes chibiBlinking {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.08); }
+        }
+
+        @keyframes chibiJump {
+            0% { transform: translateY(0) scale(1); }
+            30% { transform: translateY(-22px) scale(1.04); }
+            55% { transform: translateY(0) scale(0.97); }
+            78% { transform: translateY(-9px) scale(1.01); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        @keyframes chibiPoutShake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-6px) rotate(-2deg); }
+            40% { transform: translateX(6px) rotate(2deg); }
+            60% { transform: translateX(-4px) rotate(-1deg); }
+            80% { transform: translateX(4px) rotate(1deg); }
+        }
+
+        @keyframes auraSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes floatUpFade {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+            100% { opacity: 0; transform: translate(-50%, -68px) scale(1.12); }
+        }
+
+        .chibi-breath {
+            transform-origin: center bottom;
+            animation: chibiBreathing 3.2s ease-in-out infinite;
+        }
+
+        .chibi-blink {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: chibiBlinking 4.4s infinite;
+        }
+
+        .chibi-jump {
+            animation: chibiJump 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .chibi-pout-shake {
+            animation: chibiPoutShake 0.48s ease-in-out;
+        }
+
+        .aura-ring-spin {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: auraSpin 12s linear infinite;
+        }
+
+        .floating-delta {
+            position: fixed;
+            z-index: 60;
+            pointer-events: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            animation: floatUpFade 1.15s ease-out forwards;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(239, 68, 68, 0.35);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-zinc-100 antialiased selection:bg-crimson-600 selection:text-white">
+    <!-- Celebration Sparks Canvas -->
+    <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Smart Reminder Top Toast Banner -->
+    <div id="reminder-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-lg transform -translate-y-36 opacity-0 transition-all duration-500 pointer-events-none">
+        <div class="bg-carbon/95 border-2 border-crimson-500 rounded-2xl p-4 shadow-[0_0_35px_rgba(239,68,68,0.45)] backdrop-blur-xl flex items-center gap-4 pointer-events-auto">
+            <div class="w-12 h-12 rounded-xl bg-crimson-600/20 border border-crimson-500 flex items-center justify-center shrink-0 animate-pulse">
+                <i data-lucide="bell-ring" class="w-6 h-6 text-crimson-500"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                    <span id="reminder-banner-tag" class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-crimson-600 text-white font-bold">DAILY MISSION</span>
+                    <span id="reminder-banner-time" class="text-xs font-mono text-zinc-400">20:00</span>
+                </div>
+                <p id="reminder-banner-text" class="text-sm font-medium text-white mt-1 truncate">
+                    "เฮ้! ได้เวลาเติมเสบียงเข้าคลังออมทรัพย์แล้วนะ อย่าให้สถิติหลุดล่ะ!"
+                </p>
+            </div>
+            <button onclick="dismissReminderBanner()" class="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mindfulness / Anti-Impulse Alert Modal (แจ้งเตือนเตือนสติ) -->
+    <div id="mindful-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div id="mindful-card" class="relative w-full max-w-md bg-carbon border-2 border-crimson-500 rounded-3xl p-6 shadow-[0_0_55px_rgba(239,68,68,0.45)] transform scale-95 opacity-0 transition-all duration-250">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-[11px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-crimson-600/20 text-crimson-400 border border-crimson-500/40 font-bold flex items-center gap-1.5">
+                    <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> MINDFULNESS BRAKE // เตือนสติ
+                </span>
+                <button onclick="closeMindfulModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="bg-obsidian/90 border border-white/10 rounded-2xl p-4 mb-4">
+                <div class="flex items-center gap-2 text-xs font-mono text-crimson-400 mb-1.5">
+                    <span>REN // โหมดเบรกการใช้จ่ายฟุ่มเฟือย</span>
+                </div>
+                <p id="mindful-quote" class="text-sm text-white font-medium leading-relaxed">
+                    "หยุดก่อนคู่หู! ของชิ้นนั้นจำเป็นจริงๆ หรือแค่อยากได้ชั่ววูบ? ลองหายใจลึกๆ แล้วเปลี่ยนมาเก็บเงินเข้าคลังแทนไหม?"
+                </p>
+                <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400 font-mono">
+                    <span>ยอดออมปัจจุบัน: <strong id="mindful-current-bal" class="text-white">฿0</strong></span>
+                    <span>เหลืออีก: <strong id="mindful-remain-goal" class="text-crimson-400">฿10,000</strong></span>
+                </div>
+            </div>
+
+            <div class="space-y-2.5">
+                <button onclick="convertImpulseToSavings(100)" class="w-full py-3 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white font-bold text-sm shadow-[0_0_20px_rgba(239,68,68,0.4)] transition transform active:scale-95 flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> เปลี่ยนใจ! ไม่อุดหนุนแล้ว โอน +฿100 เข้าคลังแทน
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="requestAiMindfulAdvice()" class="py-2.5 px-3 rounded-xl bg-steel hover:bg-zinc-800 border border-white/10 text-xs font-semibold text-zinc-200 transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5 text-crimson-400"></i> ให้ REN ช่วยคิดต่อ
+                    </button>
+                    <button onclick="confirmSpendAfterMindful()" class="py-2.5 px-3 rounded-xl bg-obsidian hover:bg-zinc-900 border border-white/10 text-xs font-medium text-zinc-400 hover:text-zinc-200 transition">
+                        ยืนยันใช้เงิน (-฿100)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Up Fullscreen Celebration Modal -->
+    <div id="levelup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div id="levelup-card" class="relative w-full max-w-md bg-carbon border-2 border-crimson-500 rounded-3xl p-7 text-center shadow-[0_0_60px_rgba(239,68,68,0.5)] transform scale-90 opacity-0 transition-all duration-300">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-crimson-600/20 border border-crimson-500/40 text-crimson-400 text-xs font-mono uppercase tracking-widest mb-4">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i> LEVEL UP UNLOCKED
+            </div>
+            <h2 id="levelup-title" class="text-3xl font-extrabold tracking-tight text-white mb-1">LEVEL 2</h2>
+            <p id="levelup-rank" class="text-crimson-400 font-semibold text-base mb-4">Shadow Strategist</p>
+            <div class="bg-obsidian/90 border border-white/10 rounded-2xl p-4 mb-6">
+                <p id="levelup-perk" class="text-sm text-zinc-300">
+                    ปลดล็อกไอเทมใหม่ในสตูดิโอแต่งตัว: แว่นตาไซเบอร์ & ออร่าสีแดงเพลิง!
+                </p>
+            </div>
+            <button onclick="closeLevelUpModal()" class="w-full py-3.5 px-6 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white font-bold tracking-wide shadow-[0_0_25px_rgba(220,38,38,0.5)] transition transform active:scale-95 cursor-pointer">
+                รับพลัง & ลุยต่อเลย!
+            </button>
+        </div>
+    </div>
+
+    <!-- PWA Install Guide Modal -->
+    <div id="pwa-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="relative w-full max-w-md bg-carbon border border-crimson-500/40 rounded-3xl p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-crimson-600/20 text-crimson-400 font-bold">
+                    PWA READY // ติดตั้งเป็นแอป
+                </span>
+                <button onclick="closePwaModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">วิธีติดตั้ง CRIMSON VAULT เป็นแอป</h3>
+            <div class="space-y-2.5 text-xs text-zinc-300 leading-relaxed bg-obsidian/80 border border-white/10 rounded-2xl p-4 mb-4">
+                <p><strong class="text-white">1. บนคอมพิวเตอร์ (Chrome / Edge):</strong> คลิกไอคอนติดตั้งแอปบนแถบที่อยู่ด้านขวาบน หรือกดเมนูสามจุด &gt; <em>บันทึกและแชร์ &gt; ติดตั้งหน้านี้เป็นแอป</em></p>
+                <p><strong class="text-white">2. บน Android (Chrome):</strong> แตะเมนูมุมขวาบน (&vellip;) แล้วเลือก <em>ติดตั้งแอป (Install app)</em> หรือ <em>เพิ่มไปยังหน้าจอหลัก</em></p>
+                <p><strong class="text-white">3. บน iPhone / iPad (Safari):</strong> แตะปุ่มแชร์ (กล่องมีลูกศรขึ้น) แล้วเลื่อนลงเลือก <em>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</em></p>
+            </div>
+            <button onclick="closePwaModal()" class="w-full py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white font-bold text-sm transition">
+                เข้าใจแล้ว ใช้งานต่อเลย
+            </button>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-obsidian/85 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-crimson-600 to-crimson-900 flex items-center justify-center border border-crimson-400/40 shadow-[0_0_20px_rgba(220,38,38,0.4)]">
+                    <i data-lucide="vault" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold tracking-wider text-base sm:text-lg text-white">CRIMSON VAULT</span>
+                        <span class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-crimson-600/20 text-crimson-400 border border-crimson-500/30">
+                            PWA • AUTO-SAVE
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 hidden sm:block">ระบบเก็บเงินอัจฉริยะ &amp; คู่หูจิบิชุดสูทแดง</p>
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <!-- PWA Install Button -->
+                <button id="pwa-install-btn" onclick="handlePwaInstallClick()" title="ติดตั้งเป็นแอป PWA" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-crimson-600/20 hover:bg-crimson-600/35 border border-crimson-500/40 text-xs font-semibold text-crimson-300 transition active:scale-95">
+                    <i data-lucide="download" class="w-4 h-4 text-crimson-400"></i>
+                    <span class="hidden sm:inline">ติดตั้งแอป</span>
+                </button>
+
+                <!-- Smart Reminder Quick Pill -->
+                <div class="hidden md:flex items-center gap-2 bg-carbon border border-white/10 rounded-xl px-3 py-1.5">
+                    <i data-lucide="clock" class="w-4 h-4 text-crimson-500"></i>
+                    <span class="text-xs text-zinc-400">เตือนออม:</span>
+                    <input type="time" id="header-reminder-time" value="20:00" onchange="updateReminderSettings()" class="bg-transparent text-xs font-mono font-bold text-white focus:outline-none cursor-pointer">
+                    <button id="reminder-toggle-btn" onclick="toggleReminderActive()" class="ml-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-crimson-600 text-white transition">
+                        ON
+                    </button>
+                </div>
+
+                <!-- Mindfulness Trigger Button -->
+                <button onclick="openMindfulModal('manual')" title="กดเรียกเตือนสติเวลาอยากใช้เงินฟุ่มเฟือย" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-crimson-600/15 hover:bg-crimson-600/30 border border-crimson-500/40 text-xs font-semibold text-crimson-300 transition active:scale-95">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-crimson-500"></i>
+                    <span class="hidden lg:inline">เตือนสติ</span>
+                </button>
+
+                <!-- Test Reminder Button -->
+                <button onclick="triggerReminderNotification(true)" title="ทดสอบแจ้งเตือนทันที" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-carbon hover:bg-steel border border-white/10 hover:border-crimson-500/50 text-xs font-medium text-zinc-200 transition active:scale-95">
+                    <i data-lucide="bell" class="w-4 h-4 text-crimson-500"></i>
+                    <span class="hidden xl:inline">ทดสอบเตือน</span>
+                </button>
+
+                <!-- Sound Toggle -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" title="เปิด/ปิด เอฟเฟกต์เสียง" class="p-2.5 rounded-xl bg-carbon hover:bg-steel border border-white/10 text-zinc-200 transition active:scale-95">
+                    <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4 text-crimson-500"></i>
+                </button>
+
+                <!-- Reset Data -->
+                <button onclick="resetDemoData()" title="รีเซ็ตข้อมูลทั้งหมด" class="p-2.5 rounded-xl bg-carbon hover:bg-steel border border-white/10 hover:border-crimson-500/50 text-zinc-400 hover:text-white transition active:scale-95">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT COLUMN: Virtual Passbook, Slip Recorder & 4-Tier Mission Roadmap (5 cols) -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- Virtual Passbook Card -->
+                <div id="balance-container" class="cyber-card crimson-glow-border rounded-3xl p-6 relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-4 relative z-10">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-crimson-500 animate-ping"></span>
+                            <span class="text-xs font-mono uppercase tracking-widest text-zinc-400">MONTHLY PASSBOOK</span>
+                        </div>
+                        <span id="level-badge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-crimson-600 text-white shadow-[0_0_15px_rgba(220,38,38,0.5)]">
+                            LV.1 • ROOKIE SAVER
+                        </span>
+                    </div>
+
+                    <!-- Passbook Balance + Circular Progress Ring -->
+                    <div class="flex items-center justify-between gap-4 my-2 relative z-10">
+                        <div>
+                            <p class="text-xs text-zinc-400 mb-1">ยอดเงินออมสะสมเดือนนี้</p>
+                            <div id="balance-display" class="text-3xl sm:text-4xl font-extrabold font-mono tracking-tight text-white">
+                                ฿0
+                            </div>
+                            <div class="mt-2 flex items-center gap-2 text-xs text-zinc-400">
+                                <span>เป้าหมาย:</span>
+                                <button onclick="editMonthlyGoal()" class="font-mono font-semibold text-crimson-400 hover:text-crimson-300 underline decoration-dotted cursor-pointer">
+                                    <span id="goal-display">฿10,000</span>
+                                </button>
+                                <span class="text-[11px] text-zinc-500">(คลิกเพื่อแก้)</span>
+                            </div>
+                        </div>
+
+                        <!-- SVG Circular Progress Ring -->
+                        <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                            <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" fill="transparent" stroke="rgba(255,255,255,0.08)" stroke-width="9" />
+                                <circle id="progress-ring-circle" cx="50" cy="50" r="40" fill="transparent" stroke="#ef4444" stroke-width="9"
+                                    stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"
+                                    class="transition-all duration-700 ease-out" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                <span id="progress-percent-text" class="text-sm font-extrabold font-mono text-white">0%</span>
+                                <span class="text-[9px] font-mono text-zinc-400 uppercase">GOAL</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Deposit Controls -->
+                    <div class="mt-6 pt-5 border-t border-white/10 relative z-10">
+                        <div class="text-xs font-semibold text-zinc-300 mb-2.5 flex items-center justify-between">
+                            <span>ฝากเงินด่วน (Quick Deposit)</span>
+                            <button onclick="openMindfulModal('spend')" class="text-[11px] text-zinc-400 hover:text-crimson-400 flex items-center gap-1 transition" title="กดเมื่ออยากใช้เงินหรือเผลอใช้เงิน (-฿100)">
+                                <i data-lucide="minus-circle" class="w-3 h-3"></i> เผลอใช้เงิน (-฿100)
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button onclick="depositMoney(100, event)" class="py-2.5 px-3 rounded-xl bg-steel hover:bg-crimson-600/25 border border-white/10 hover:border-crimson-500 font-mono font-bold text-sm text-white transition transform active:scale-95 cursor-pointer">
+                                +฿100
+                            </button>
+                            <button onclick="depositMoney(500, event)" class="py-2.5 px-3 rounded-xl bg-steel hover:bg-crimson-600/25 border border-white/10 hover:border-crimson-500 font-mono font-bold text-sm text-white transition transform active:scale-95 cursor-pointer">
+                                +฿500
+                            </button>
+                            <button onclick="depositMoney(1000, event)" class="py-2.5 px-3 rounded-xl bg-crimson-600 hover:bg-crimson-500 border border-crimson-400/40 font-mono font-bold text-sm text-white shadow-[0_0_18px_rgba(220,38,38,0.35)] transition transform active:scale-95 cursor-pointer">
+                                +฿1,000
+                            </button>
+                        </div>
+
+                        <!-- Custom Deposit Input -->
+                        <form onsubmit="handleCustomDeposit(event)" class="mt-2.5 flex gap-2">
+                            <div class="relative flex-1">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm text-zinc-400">฿</span>
+                                <input type="number" id="custom-amount-input" min="1" step="any" placeholder="ระบุยอดเงินเอง..."
+                                    class="w-full pl-7 pr-3 py-2 rounded-xl bg-obsidian border border-white/15 focus:border-crimson-500 text-sm font-mono text-white placeholder-zinc-500 focus:outline-none">
+                            </div>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-white text-obsidian hover:bg-zinc-200 font-bold text-sm transition transform active:scale-95 cursor-pointer shrink-0">
+                                เติมเงิน
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Recent Mini Transactions -->
+                    <div class="mt-5 pt-4 border-t border-white/10 relative z-10">
+                        <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+                            <span>ประวัติล่าสุด</span>
+                            <span id="tx-count" class="font-mono">0 รายการ</span>
+                        </div>
+                        <div id="transaction-list" class="space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                            <div class="text-center py-4 text-xs text-zinc-500">ยังไม่มีรายการฝากเงิน ลองกดปุ่ม +฿100 ด้านบนดูสิ!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slip Recording Studio (บันทึกยอดสลิปโอนเงิน) -->
+                <div class="cyber-card rounded-3xl p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="receipt-text" class="w-5 h-5 text-crimson-500"></i>
+                            <h2 class="font-bold text-base text-white">บันทึกยอดสลิปโอนเงิน</h2>
+                        </div>
+                        <span id="slip-history-count" class="text-[11px] font-mono text-zinc-400">0 สลิป</span>
+                    </div>
+
+                    <!-- Drag & Drop / File Upload Zone -->
+                    <label id="slip-dropzone" for="slip-file-input"
+                        ondragover="handleSlipDragOver(event)"
+                        ondragleave="handleSlipDragLeave(event)"
+                        ondrop="handleSlipDrop(event)"
+                        class="block cursor-pointer rounded-2xl border-2 border-dashed border-white/15 hover:border-crimson-500/70 bg-obsidian/70 p-4 text-center transition group">
+                        <input type="file" id="slip-file-input" accept="image/*" onchange="handleSlipFileSelect(event)" class="hidden">
+
+                        <div id="slip-upload-placeholder" class="py-1">
+                            <div class="w-10 h-10 mx-auto rounded-xl bg-crimson-600/15 border border-crimson-500/30 flex items-center justify-center mb-2 group-hover:scale-105 transition">
+                                <i data-lucide="image-plus" class="w-5 h-5 text-crimson-400"></i>
+                            </div>
+                            <p class="text-xs font-semibold text-zinc-200">ลากรูปสลิปมาวาง หรือคลิกเพื่อเลือกรูปภาพ</p>
+                            <p class="text-[11px] text-zinc-500 mt-0.5">รองรับ JPG, PNG, WEBP เพื่อดูตัวอย่างและบันทึกคู่กับยอดเงิน</p>
+                        </div>
+
+                        <div id="slip-preview-box" class="hidden relative">
+                            <img id="slip-preview-img" src="" alt="ตัวอย่างสลิปโอนเงิน" class="max-h-44 mx-auto rounded-xl border border-white/15 object-contain shadow-lg">
+                            <button type="button" onclick="clearSlipForm(event)" class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-crimson-600 text-[11px] text-zinc-200 hover:text-white transition">
+                                <i data-lucide="trash-2" class="w-3 h-3"></i> ลบรูปสลิป
+                            </button>
+                        </div>
+                    </label>
+
+                    <!-- Slip Details Form -->
+                    <form onsubmit="handleSlipSubmit(event)" class="mt-3.5 space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">ยอดเงินในสลิป (บาท)*</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-zinc-400">฿</span>
+                                    <input type="number" id="slip-amount-input" min="1" step="any" placeholder="เช่น 500" class="w-full pl-7 pr-2.5 py-2 rounded-xl bg-obsidian border border-white/15 focus:border-crimson-500 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">วันที่โอนบนสลิป</label>
+                                <input type="date" id="slip-date-input" class="w-full px-2.5 py-2 rounded-xl bg-obsidian border border-white/15 focus:border-crimson-500 text-xs font-mono text-white focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input type="text" id="slip-note-input" maxlength="80" placeholder="หมายเหตุ / บัญชีต้นทาง (เช่น โอนเข้าออมทรัพย์)" class="flex-1 px-3 py-2 rounded-xl bg-obsidian border border-white/15 focus:border-crimson-500 text-xs text-white placeholder-zinc-500 focus:outline-none">
+                            <button type="button" onclick="prefillSlipAmountFromQuick()" title="เติมยอด 500 เร็ว" class="px-3 py-2 rounded-xl bg-steel hover:bg-zinc-700 border border-white/10 text-[11px] font-mono text-zinc-200 shrink-0 transition">
+                                +฿500
+                            </button>
+                        </div>
+
+                        <p id="slip-feedback-msg" class="text-[11px] text-crimson-400 hidden"></p>
+
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white font-bold text-xs sm:text-sm shadow-[0_0_18px_rgba(239,68,68,0.35)] transition transform active:scale-95 flex items-center justify-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i> ยืนยันบันทึกสลิป &amp; เข้ากระปุกออมทรัพย์
+                        </button>
+                    </form>
+
+                    <!-- Recent Saved Slips -->
+                    <div id="slip-history-list" class="mt-3.5 pt-3 border-t border-white/10 space-y-2 max-h-36 overflow-y-auto pr-1">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- 4-Tier Mission Roadmap -->
+                <div class="cyber-card rounded-3xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="trophy" class="w-5 h-5 text-crimson-500"></i>
+                            <h2 class="font-bold text-base text-white">ภารกิจ 4 ระดับ (Mission Roadmap)</h2>
+                        </div>
+                        <span class="text-[11px] font-mono text-zinc-400">ปลดล็อกไอเทม</span>
+                    </div>
+
+                    <div id="roadmap-container" class="space-y-3">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Chibi Companion, Wardrobe Studio & AI Chat (7 cols) -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Companion & Wardrobe Studio Card -->
+                <div class="cyber-card rounded-3xl p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="font-bold text-lg text-white">REN // คู่หูชุดสูทดำเชิ้ตแดง</h2>
+                                <span id="expression-tag" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-crimson-600/20 text-crimson-300 border border-crimson-500/30">
+                                    ยิ้มมั่นใจ
+                                </span>
+                            </div>
+                            <p class="text-xs text-zinc-400">เปลี่ยนสีหน้า ท่าทาง ทรงผม สีผม และพร็อพได้แบบเรียลไทม์</p>
+                        </div>
+
+                        <!-- Mobile Reminder Control -->
+                        <div class="flex md:hidden items-center gap-1.5 bg-obsidian border border-white/10 rounded-xl px-2.5 py-1">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-crimson-500"></i>
+                            <input type="time" id="mobile-reminder-time" value="20:00" onchange="syncMobileReminderTime(this.value)" class="bg-transparent text-xs font-mono text-white focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                        <!-- Chibi SVG Stage -->
+                        <div class="md:col-span-5 flex flex-col items-center">
+                            <div id="companion-stage" class="relative w-56 h-64 rounded-2xl bg-gradient-to-b from-steel/80 via-obsidian to-black border border-white/10 flex items-center justify-center overflow-hidden shadow-inner">
+                                <!-- Subtle Grid Backdrop -->
+                                <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#ef4444 1px, transparent 1px); background-size: 16px 16px;"></div>
+
+                                <!-- Chibi Character SVG -->
+                                <svg id="chibi-svg" viewBox="0 0 220 250" class="w-48 h-56 relative z-10 chibi-breath select-none">
+                                    <defs>
+                                        <radialGradient id="crimsonAuraGrad" cx="50%" cy="50%" r="50%">
+                                            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.42" />
+                                            <stop offset="70%" stop-color="#dc2626" stop-opacity="0.12" />
+                                            <stop offset="100%" stop-color="#dc2626" stop-opacity="0" />
+                                        </radialGradient>
+                                        <linearGradient id="suitJacketGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#27272a" />
+                                            <stop offset="100%" stop-color="#111114" />
+                                        </linearGradient>
+                                        <linearGradient id="redShirtGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#991b1b" />
+                                            <stop offset="100%" stop-color="#5c0d0d" />
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Optional Aura Ring Behind Character -->
+                                    <g id="chibi-aura-group" class="hidden">
+                                        <circle cx="110" cy="128" r="84" fill="url(#crimsonAuraGrad)" />
+                                        <circle id="chibi-aura-ring" cx="110" cy="128" r="76" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="10 7" class="aura-ring-spin" />
+                                    </g>
+
+                                    <!-- Ground Shadow -->
+                                    <ellipse cx="110" cy="234" rx="46" ry="7" fill="rgba(0,0,0,0.65)" />
+
+                                    <!-- Back Hair Layer -->
+                                    <g id="hair-back">
+                                        <path d="M58 92 C52 54, 82 28, 110 28 C140 28, 168 54, 162 94 C166 112, 158 124, 150 120 C145 96, 75 96, 70 120 C62 124, 54 110, 58 92 Z" fill="#18181b" />
+                                    </g>
+
+                                    <!-- Torso / Suit & Crimson Shirt -->
+                                    <g id="chibi-body">
+                                        <!-- Legs / Pants -->
+                                        <path d="M84 192 L82 230 L105 230 L108 202 L112 202 L115 230 L138 230 L136 192 Z" fill="#141418" stroke="#09090b" stroke-width="2.5" stroke-linejoin="round" />
+                                        <!-- Belt -->
+                                        <rect x="82" y="188" width="56" height="7" rx="2" fill="#09090b" />
+                                        <rect x="105" y="188" width="10" height="7" rx="1" fill="#a1a1aa" />
+
+                                        <!-- Crimson Dress Shirt -->
+                                        <path id="outfit-shirt" d="M84 144 L136 144 L142 190 L78 190 Z" fill="url(#redShirtGrad)" stroke="#270909" stroke-width="2" />
+                                        <!-- Collar -->
+                                        <polygon points="94,144 110,162 102,167 89,150" fill="#7f1d1d" stroke="#270909" stroke-width="1.5" />
+                                        <polygon points="126,144 110,162 118,167 131,150" fill="#7f1d1d" stroke="#270909" stroke-width="1.5" />
+                                        <!-- Tie -->
+                                        <polygon points="107,158 113,158 115,184 110,189 105,184" fill="#18181b" stroke="#09090b" stroke-width="1.5" />
+                                        <line x1="106" y1="168" x2="114" y2="168" stroke="#ef4444" stroke-width="1.5" />
+
+                                        <!-- Suit Jacket Left & Right Panels -->
+                                        <g id="outfit-jacket">
+                                            <path d="M84 144 L64 152 L58 190 L94 191 L97 154 Z" fill="url(#suitJacketGrad)" stroke="#09090b" stroke-width="2.5" stroke-linejoin="round" />
+                                            <path d="M136 144 L156 152 L162 190 L126 191 L123 154 Z" fill="url(#suitJacketGrad)" stroke="#09090b" stroke-width="2.5" stroke-linejoin="round" />
+                                            <!-- Crimson Trim Accent -->
+                                            <line x1="60" y1="187" x2="92" y2="188" stroke="#dc2626" stroke-width="2" />
+                                            <line x1="128" y1="188" x2="160" y2="187" stroke="#dc2626" stroke-width="2" />
+                                        </g>
+
+                                        <!-- Left Arm (Default / Gesture) -->
+                                        <g id="arm-left">
+                                            <path d="M65 153 L46 176 L58 186 L74 166 Z" fill="url(#suitJacketGrad)" stroke="#09090b" stroke-width="2.3" stroke-linejoin="round" />
+                                            <line x1="48" y1="175" x2="59" y2="184" stroke="#ef4444" stroke-width="2" />
+                                            <circle cx="50" cy="183" r="8" fill="#fbd3b8" stroke="#18181b" stroke-width="2" />
+                                        </g>
+
+                                        <!-- Right Arm (Default / Gesture) -->
+                                        <g id="arm-right">
+                                            <path d="M155 153 L174 176 L162 186 L146 166 Z" fill="url(#suitJacketGrad)" stroke="#09090b" stroke-width="2.3" stroke-linejoin="round" />
+                                            <line x1="172" y1="175" x2="161" y2="184" stroke="#ef4444" stroke-width="2" />
+                                            <circle cx="170" cy="183" r="8" fill="#fbd3b8" stroke="#18181b" stroke-width="2" />
+                                        </g>
+
+                                        <!-- Crossed Arms Overlay (For Pout Expression) -->
+                                        <g id="arms-crossed" class="hidden">
+                                            <path d="M68 154 L126 168 L122 181 L64 168 Z" fill="url(#suitJacketGrad)" stroke="#09090b" stroke-width="2.3" stroke-linejoin="round" />
+                                            <path d="M152 154 L94 168 L98 181 L156 168 Z" fill="url(#suitJacketGrad)" stroke="#09090b" stroke-width="2.3" stroke-linejoin="round" />
+                                            <circle cx="126" cy="175" r="7.5" fill="#fbd3b8" stroke="#18181b" stroke-width="2" />
+                                            <circle cx="94" cy="175" r="7.5" fill="#fbd3b8" stroke="#18181b" stroke-width="2" />
+                                        </g>
+
+                                        <!-- Rose Prop (For Rose / Level Up Expression) -->
+                                        <g id="prop-rose" class="hidden" transform="translate(24, 128)">
+                                            <path d="M16 56 L16 18" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round" />
+                                            <ellipse cx="9" cy="36" rx="7" ry="4" transform="rotate(-25 9 36)" fill="#22c55e" stroke="#14532d" stroke-width="1.5" />
+                                            <circle cx="16" cy="13" r="11" fill="#dc2626" stroke="#450a0a" stroke-width="2" />
+                                            <path d="M10 11 C13 7, 19 7, 22 11 C20 16, 12 16, 10 11 Z" fill="#ef4444" />
+                                        </g>
+                                    </g>
+
+                                    <!-- Head Group -->
+                                    <g id="chibi-head">
+                                        <!-- Ears -->
+                                        <ellipse cx="61" cy="106" rx="7" ry="10" fill="#fbd3b8" stroke="#18181b" stroke-width="2.2" />
+                                        <ellipse cx="159" cy="106" rx="7" ry="10" fill="#fbd3b8" stroke="#18181b" stroke-width="2.2" />
+
+                                        <!-- Face Shape -->
+                                        <path d="M64 82 C64 52, 156 52, 156 82 C156 116, 140 142, 110 144 C80 142, 64 116, 64 82 Z" fill="#fbd3b8" stroke="#18181b" stroke-width="2.5" />
+
+                                        <!-- Cheek Blush -->
+                                        <ellipse cx="81" cy="113" rx="8" ry="4.5" fill="#fb7185" opacity="0.32" />
+                                        <ellipse cx="139" cy="113" rx="8" ry="4.5" fill="#fb7185" opacity="0.32" />
+
+                                        <!-- Eyebrows -->
+                                        <g id="chibi-brows" stroke="#18181b" stroke-width="2.8" stroke-linecap="round" fill="none">
+                                            <path id="brow-left" d="M77 86 Q88 81 98 85" />
+                                            <path id="brow-right" d="M122 85 Q132 81 143 86" />
+                                        </g>
+
+                                        <!-- Eyes -->
+                                        <g id="chibi-eyes" class="chibi-blink">
+                                            <!-- Left Eye -->
+                                            <g id="eye-left">
+                                                <ellipse cx="88" cy="100" rx="9.5" ry="11" fill="#18181b" />
+                                                <circle cx="85" cy="96" r="3.5" fill="#ffffff" />
+                                                <circle cx="91" cy="103" r="1.6" fill="#fca5a5" />
+                                            </g>
+                                            <!-- Right Eye -->
+                                            <g id="eye-right">
+                                                <ellipse cx="132" cy="100" rx="9.5" ry="11" fill="#18181b" />
+                                                <circle cx="129" cy="96" r="3.5" fill="#ffffff" />
+                                                <circle cx="135" cy="103" r="1.6" fill="#fca5a5" />
+                                            </g>
+                                        </g>
+
+                                        <!-- Mouth -->
+                                        <g id="chibi-mouth">
+                                            <path id="mouth-path" d="M99 122 Q110 130 121 122" fill="none" stroke="#18181b" stroke-width="2.6" stroke-linecap="round" />
+                                        </g>
+
+                                        <!-- Front Hair / Bangs -->
+                                        <g id="hair-front">
+                                            <path id="hair-bangs-path" d="M62 86 C60 46, 88 26, 110 26 C132 26, 160 46, 158 86 C151 71, 141 64, 132 76 C126 62, 116 58, 110 68 C104 58, 94 62, 88 76 C79 64, 69 71, 62 86 Z" fill="#18181b" stroke="#09090b" stroke-width="2.2" stroke-linejoin="round" />
+                                            <!-- Hair Highlight -->
+                                            <path d="M84 48 Q110 38 136 48" fill="none" stroke="#3f3f46" stroke-width="2.5" stroke-linecap="round" opacity="0.6" />
+                                        </g>
+
+                                        <!-- Accessories (Glasses / Mask) -->
+                                        <g id="accessory-glasses" class="hidden">
+                                            <rect x="74" y="91" width="28" height="17" rx="5" fill="rgba(239,68,68,0.14)" stroke="#ef4444" stroke-width="2.2" />
+                                            <rect x="118" y="91" width="28" height="17" rx="5" fill="rgba(239,68,68,0.14)" stroke="#ef4444" stroke-width="2.2" />
+                                            <line x1="102" y1="98" x2="118" y2="98" stroke="#ef4444" stroke-width="2.2" />
+                                        </g>
+
+                                        <g id="accessory-mask" class="hidden">
+                                            <path d="M82 112 L138 112 L133 134 L87 134 Z" fill="#18181b" stroke="#ef4444" stroke-width="2" />
+                                            <line x1="94" y1="123" x2="126" y2="123" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3" />
+                                        </g>
+
+                                        <!-- Thinking Question Mark -->
+                                        <text id="thinking-mark" x="166" y="54" class="hidden" fill="#ef4444" font-size="26" font-weight="800" font-family="JetBrains Mono, monospace">?</text>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <!-- Expression Quick Switcher -->
+                            <div class="mt-3 flex flex-wrap justify-center gap-1.5">
+                                <button onclick="setChibiExpression('idle', true)" class="px-2.5 py-1 rounded-lg bg-steel hover:bg-crimson-600/30 border border-white/10 text-[11px] text-zinc-200 transition">ปกติ</button>
+                                <button onclick="setChibiExpression('happy', true)" class="px-2.5 py-1 rounded-lg bg-steel hover:bg-crimson-600/30 border border-white/10 text-[11px] text-zinc-200 transition">ดีใจ</button>
+                                <button onclick="setChibiExpression('rose', true)" class="px-2.5 py-1 rounded-lg bg-steel hover:bg-crimson-600/30 border border-white/10 text-[11px] text-zinc-200 transition">กุหลาบ</button>
+                                <button onclick="setChibiExpression('thinking', true)" class="px-2.5 py-1 rounded-lg bg-steel hover:bg-crimson-600/30 border border-white/10 text-[11px] text-zinc-200 transition">ครุ่นคิด</button>
+                                <button onclick="setChibiExpression('cheer', true)" class="px-2.5 py-1 rounded-lg bg-steel hover:bg-crimson-600/30 border border-white/10 text-[11px] text-zinc-200 transition">เชียร์</button>
+                                <button onclick="setChibiExpression('serious', true)" class="px-2.5 py-1 rounded-lg bg-steel hover:bg-crimson-600/30 border border-white/10 text-[11px] text-zinc-200 transition">มุ่งมั่น</button>
+                                <button onclick="setChibiExpression('pout', true)" class="px-2.5 py-1 rounded-lg bg-steel hover:bg-crimson-600/30 border border-white/10 text-[11px] text-zinc-200 transition">งอน</button>
+                            </div>
+                        </div>
+
+                        <!-- Wardrobe & Hair Studio Controls -->
+                        <div class="md:col-span-7">
+                            <div class="bg-obsidian/80 border border-white/10 rounded-2xl p-4">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs font-mono uppercase tracking-wider text-crimson-400 font-bold">
+                                        WARDROBE &amp; HAIR STUDIO
+                                    </span>
+                                    <span class="text-[11px] text-zinc-400">ปลดล็อกตามเลเวล</span>
+                                </div>
+
+                                <!-- Category Tabs -->
+                                <div class="grid grid-cols-5 gap-1.5 bg-carbon p-1 rounded-xl border border-white/5 mb-3.5">
+                                    <button data-tab="hairstyle" onclick="switchStudioTab('hairstyle')" class="studio-tab py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-crimson-600 text-white transition">ทรงผม</button>
+                                    <button data-tab="haircolor" onclick="switchStudioTab('haircolor')" class="studio-tab py-1.5 px-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">สีผม</button>
+                                    <button data-tab="outfit" onclick="switchStudioTab('outfit')" class="studio-tab py-1.5 px-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">ชุด</button>
+                                    <button data-tab="accessory" onclick="switchStudioTab('accessory')" class="studio-tab py-1.5 px-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">พร็อพ</button>
+                                    <button data-tab="aura" onclick="switchStudioTab('aura')" class="studio-tab py-1.5 px-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white transition">ออร่า</button>
+                                </div>
+
+                                <!-- Options Grid -->
+                                <div id="studio-options-grid" class="grid grid-cols-2 gap-2.5">
+                                    <!-- Populated via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Advisor Chat Card (Gemini API) -->
+                <div class="cyber-card rounded-3xl p-6 flex flex-col">
+                    <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-white/10">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-crimson-600/20 border border-crimson-500/40 flex items-center justify-center">
+                                <i data-lucide="bot" class="w-5 h-5 text-crimson-400"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-base text-white">แชทกับ REN // ที่ปรึกษาการออม AI</h2>
+                                <p class="text-[11px] text-zinc-400">วิเคราะห์จากยอดออมจริง เป้าหมาย และสลิปของคุณ</p>
+                            </div>
+                        </div>
+                        <button onclick="clearChatMessages()" title="ล้างประวัติแชท" class="px-2.5 py-1.5 rounded-lg bg-steel hover:bg-zinc-700 text-[11px] text-zinc-300 transition">
+                            ล้างแชท
+                        </button>
+                    </div>
+
+                    <!-- Quick Prompt Chips -->
+                    <div class="flex flex-wrap gap-1.5 my-3">
+                        <button onclick="sendQuickPrompt('ช่วยประเมินยอดเงินออมเดือนนี้และวางแผนเก็บเงินให้ถึงเป้าหมายหน่อย')" class="px-3 py-1.5 rounded-full bg-steel hover:bg-crimson-600/25 border border-white/10 hover:border-crimson-500/50 text-[11px] text-zinc-200 transition">
+                            วางแผนถึงเป้าหมาย
+                        </button>
+                        <button onclick="sendQuickPrompt('วันนี้ฉันอยากกินชานมไข่มุก/ของจุกจิก ช่วยให้กำลังใจหรือเตือนสติหน่อย')" class="px-3 py-1.5 rounded-full bg-steel hover:bg-crimson-600/25 border border-white/10 hover:border-crimson-500/50 text-[11px] text-zinc-200 transition">
+                            เบรกของกินจุกจิก
+                        </button>
+                        <button onclick="sendQuickPrompt('เล่าเรื่องสั้นๆ ให้กำลังใจสายเก็บเงินสไตล์เท่ๆ หน่อย')" class="px-3 py-1.5 rounded-full bg-steel hover:bg-crimson-600/25 border border-white/10 hover:border-crimson-500/50 text-[11px] text-zinc-200 transition">
+                            ให้กำลังใจเท่ๆ
+                        </button>
+                    </div>
+
+                    <!-- Chat Feed -->
+                    <div id="chat-feed" class="space-y-3 max-h-72 overflow-y-auto pr-1 py-1">
+                        <div class="flex items-start gap-2.5">
+                            <span class="px-2 py-1 rounded-lg bg-crimson-600 text-white font-mono text-[10px] font-bold shrink-0 mt-0.5">REN</span>
+                            <div class="bg-obsidian border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-sm text-zinc-200 leading-relaxed">
+                                สวัสดีคู่หู! ยอดออมปัจจุบันของนายอยู่ที่ <strong id="chat-init-balance" class="text-crimson-400 font-mono">฿0</strong> อยากให้ช่วยวางแผนเก็บเงินหรือคุยเล่นเรื่องไหนบอกมาได้เลย!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input Form -->
+                    <form onsubmit="handleChatSubmit(event)" class="mt-3.5 pt-3 border-t border-white/10 flex gap-2">
+                        <input type="text" id="chat-input" maxlength="400" placeholder="พิมพ์ข้อความคุยกับ REN..."
+                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/15 focus:border-crimson-500 text-sm text-white placeholder-zinc-500 focus:outline-none">
+                        <button type="submit" id="chat-send-btn" class="px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white font-bold text-sm shadow-[0_0_18px_rgba(220,38,38,0.35)] transition transform active:scale-95 flex items-center gap-1.5 shrink-0">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">ส่ง</span>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. INLINE PWA MANIFEST & SERVICE WORKER SETUP
+        // ==========================================
+        let deferredPwaPrompt = null;
+
+        function setupInlinePwa() {
+            try {
+                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0b0b0d"/><rect x="14" y="14" width="164" height="164" rx="30" fill="none" stroke="#ef4444" stroke-width="6"/><text x="96" y="114" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="56">CV</text></svg>`;
+                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+                const manifestObj = {
+                    name: 'CRIMSON VAULT',
+                    short_name: 'Crimson Vault',
+                    description: 'ระบบเก็บเงินอัจฉริยะ บันทึกสลิป เตือนสติ และคู่หูจิบิชุดสูทแดง',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#0b0b0d',
+                    theme_color: '#0b0b0d',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestHref = URL.createObjectURL(manifestBlob);
+                const linkEl = document.createElement('link');
+                linkEl.rel = 'manifest';
+                linkEl.href = manifestHref;
+                document.head.appendChild(linkEl);
+
+                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                    const swCode = `
+                        const CACHE_NAME = 'crimson-vault-pwa-v1';
+                        self.addEventListener('install', (event) => {
+                            self.skipWaiting();
+                        });
+                        self.addEventListener('activate', (event) => {
+                            event.waitUntil(self.clients.claim());
+                        });
+                        self.addEventListener('fetch', (event) => {
+                            if (event.request.method !== 'GET') return;
+                            event.respondWith(
+                                fetch(event.request).catch(() => caches.match(event.request))
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (err) {
+                console.warn('PWA setup skipped:', err);
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPwaPrompt = e;
+        });
+
+        function handlePwaInstallClick() {
+            playSound('click');
+            if (deferredPwaPrompt) {
+                deferredPwaPrompt.prompt();
+                deferredPwaPrompt.userChoice.finally(() => {
+                    deferredPwaPrompt = null;
+                });
+            } else {
+                openPwaModal();
+            }
+        }
+
+        function openPwaModal() {
+            const modal = document.getElementById('pwa-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePwaModal() {
+            const modal = document.getElementById('pwa-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        setupInlinePwa();
+
+        // ==========================================
+        // 2. STATE, LEVELS & WARDROBE CONFIGURATION
+        // ==========================================
+        const DEFAULT_STATE = {
+            balance: 0,
+            monthlyGoal: 10000,
+            level: 1,
+            transactions: [],
+            slips: [],
+            wardrobe: {
+                hairstyle: 'parted',
+                haircolor: 'obsidian',
+                outfit: 'suit',
+                accessory: 'none',
+                aura: 'none'
+            },
+            reminder: {
+                enabled: true,
+                time: '20:00',
+                lastTriggeredDate: ''
+            },
+            soundEnabled: true
+        };
+
+        const MISSION_TIERS = [
+            { level: 1, title: 'ROOKIE SAVER', subtitle: 'จุดเริ่มต้นของนักสะสม', threshold: 0, perk: 'ปลดล็อกชุดสูทดำเชิ้ตแดง & ทรงผมพื้นฐาน' },
+            { level: 2, title: 'SHADOW STRATEGIST', subtitle: 'วางแผนมีวินัยชัดเจน', threshold: 2500, perk: 'ปลดล็อกแว่นตาไซเบอร์ & ออร่าสีแดงเพลิง' },
+            { level: 3, title: 'CRIMSON VANGUARD', subtitle: 'ยอดออมแกร่งดั่งเกราะเหล็ก', threshold: 6000, perk: 'ปลดล็อกทรงผมสไปค์เท่ & ชุดเชิ้ตแดงพิเศษ' },
+            { level: 4, title: 'PHANTOM BILLIONAIRE', subtitle: 'เจ้าแห่งวินัยการออม', threshold: 10000, perk: 'ปลดล็อกหน้ากากซ่อนเร้น & ออร่าทองคำแดง' }
+        ];
+
+        const STUDIO_ITEMS = {
+            hairstyle: [
+                { id: 'parted', label: 'แสกกลางเท่', reqLevel: 1 },
+                { id: 'spiky', label: 'สไปค์เร้าใจ', reqLevel: 3 },
+                { id: 'messy', label: 'ยุ่งเซอร์มีสไตล์', reqLevel: 1 },
+                { id: 'sleek', label: 'เรียบเนี๊ยบสุภาพ', reqLevel: 2 }
+            ],
+            haircolor: [
+                { id: 'obsidian', label: 'ดำนิล', color: '#18181b', reqLevel: 1 },
+                { id: 'crimson', label: 'แดงเลือดนก', color: '#dc2626', reqLevel: 2 },
+                { id: 'silver', label: 'เงินเท่', color: '#cbd5e1', reqLevel: 3 },
+                { id: 'gold', label: 'ทองอร่าม', color: '#eab308', reqLevel: 4 }
+            ],
+            outfit: [
+                { id: 'suit', label: 'สูทดำเชิ้ตแดง', reqLevel: 1 },
+                { id: 'vest', label: 'เชิ้ตแดงล้วน', reqLevel: 3 }
+            ],
+            accessory: [
+                { id: 'none', label: 'ไม่สวมใส่อะไร', reqLevel: 1 },
+                { id: 'glasses', label: 'แว่นไซเบอร์แดง', reqLevel: 2 },
+                { id: 'mask', label: 'หน้ากากซ่อนเร้น', reqLevel: 4 }
+            ],
+            aura: [
+                { id: 'none', label: 'ไม่มีออร่า', reqLevel: 1 },
+                { id: 'crimson', label: 'ออร่าแดงเพลิง', reqLevel: 2 },
+                { id: 'gold', label: 'ออร่าทองคำแดง', reqLevel: 4 }
+            ]
+        };
+
+        let appState = loadState();
+        let currentStudioTab = 'hairstyle';
+        let currentExpression = 'idle';
+        let expressionResetTimer = null;
+        let chatHistory = [];
+        let isAiGenerating = false;
+        let pendingSlipDataUrl = '';
+        let pendingSlipFileName = '';
+        let mindfulContextMode = 'spend';
+        let bypassDuplicateSlipOnce = false;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('crimson_vault_chibi_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    return {
+                        ...DEFAULT_STATE,
+                        ...parsed,
+                        slips: Array.isArray(parsed.slips) ? parsed.slips : [],
+                        wardrobe: { ...DEFAULT_STATE.wardrobe, ...(parsed.wardrobe || {}) },
+                        reminder: { ...DEFAULT_STATE.reminder, ...(parsed.reminder || {}) }
+                    };
+                }
+            } catch (e) {
+                console.warn('Error loading state:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('crimson_vault_chibi_v1', JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Error saving state:', e);
+            }
+        }
+
+        function calculateLevel(balance) {
+            let current = MISSION_TIERS[0];
+            for (const tier of MISSION_TIERS) {
+                if (balance >= tier.threshold) {
+                    current = tier;
+                }
+            }
+            return current;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // ==========================================
+        // 3. SYNTHESIZED SOUND EFFECTS (WEB AUDIO API)
+        // ==========================================
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            if (!appState.soundEnabled) return;
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            if (type === 'coin') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(660, now);
+                osc.frequency.exponentialRampToValueAtTime(1180, now + 0.14);
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                osc.start(now);
+                osc.stop(now + 0.23);
+            } else if (type === 'levelup') {
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((freq, idx) => {
+                    const o = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    o.type = 'sawtooth';
+                    o.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    g.gain.setValueAtTime(0.11, now + idx * 0.08);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+                    o.connect(g);
+                    g.connect(ctx.destination);
+                    o.start(now + idx * 0.08);
+                    o.stop(now + idx * 0.08 + 0.3);
+                });
+            } else if (type === 'pout') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, now);
+                osc.frequency.linearRampToValueAtTime(210, now + 0.22);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            } else if (type === 'alert') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(587.33, now);
+                osc.frequency.setValueAtTime(783.99, now + 0.12);
+                gain.gain.setValueAtTime(0.09, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(740, now + 0.07);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            }
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            saveState();
+            updateSoundUI();
+            if (appState.soundEnabled) playSound('click');
+        }
+
+        function updateSoundUI() {
+            const icon = document.getElementById('sound-icon');
+            if (!icon) return;
+            icon.setAttribute('data-lucide', appState.soundEnabled ? 'volume-2' : 'volume-x');
+            icon.classList.toggle('text-crimson-500', appState.soundEnabled);
+            icon.classList.toggle('text-zinc-500', !appState.soundEnabled);
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 4. VISUAL SPARKS & FLOATING NUMBER FX
+        // ==========================================
+        const fxCanvas = document.getElementById('fx-canvas');
+        const fxCtx = fxCanvas.getContext('2d');
+        let sparks = [];
+
+        function resizeFxCanvas() {
+            fxCanvas.width = window.innerWidth;
+            fxCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeFxCanvas);
+        resizeFxCanvas();
+
+        function spawnSparks(x, y, count = 24, isGold = false) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const speed = 2.5 + Math.random() * 6;
+                sparks.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.2,
+                    size: 2.5 + Math.random() * 3.5,
+                    color: isGold
+                        ? (i % 2 === 0 ? '#facc15' : '#ef4444')
+                        : (i % 2 === 0 ? '#ef4444' : '#ffffff'),
+                    alpha: 1,
+                    decay: 0.02 + Math.random() * 0.018
+                });
+            }
+        }
+
+        function spawnFloatingAmount(x, y, amount, isSpend = false) {
+            const el = document.createElement('div');
+            el.className = `floating-delta text-xl ${isSpend ? 'text-zinc-300' : 'text-crimson-400 drop-shadow-[0_0_12px_rgba(239,68,68,0.8)]'}`;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.textContent = `${isSpend ? '-' : '+'}฿${Number(amount).toLocaleString()}`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1200);
+        }
+
+        function animateCanvases() {
+            fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const p = sparks[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.16;
+                p.alpha -= p.decay;
+                if (p.alpha <= 0) {
+                    sparks.splice(i, 1);
+                    continue;
+                }
+                fxCtx.save();
+                fxCtx.globalAlpha = Math.max(0, p.alpha);
+                fxCtx.fillStyle = p.color;
+                fxCtx.beginPath();
+                fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                fxCtx.fill();
+                fxCtx.restore();
+            }
+            requestAnimationFrame(animateCanvases);
+        }
+
+        // ==========================================
+        // 5. PASSBOOK, SLIP RECORDING & LEVEL LOGIC
+        // ==========================================
+        function handleCustomDeposit(e) {
+            e.preventDefault();
+            const input = document.getElementById('custom-amount-input');
+            const val = parseFloat(input.value);
+            if (!val || val <= 0) return;
+            depositMoney(val, e);
+            input.value = '';
+        }
+
+        function editMonthlyGoal() {
+            playSound('click');
+            const current = appState.monthlyGoal;
+            const nextVal = prompt('ตั้งเป้าหมายยอดเงินออมรายเดือน (บาท):', current);
+            if (nextVal === null) return;
+            const num = parseFloat(nextVal);
+            if (!num || num < 100) return;
+
+            appState.monthlyGoal = num;
+            const newLevelObj = calculateLevel(appState.balance);
+            appState.level = newLevelObj.level;
+            saveState();
+            updateDashboardUI();
+            setChibiExpression('serious', false, 3500);
+            setCompanionSpeech(`"ปรับเป้าหมายเดือนนี้เป็น ฿${num.toLocaleString()} แล้วนะ! ฉันพร้อมลุยไปกับนายเต็มที่"`, "มุ่งมั่น!");
+        }
+
+        function depositMoney(amount, event, customNote = '') {
+            const val = Number(amount);
+            if (!val || val <= 0) return;
+
+            const oldLevel = appState.level;
+            appState.balance += val;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            const dateStr = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+            appState.transactions.unshift({
+                id: Date.now(),
+                amount: val,
+                type: customNote ? 'slip' : 'deposit',
+                note: customNote,
+                timestamp: `${dateStr} ${timeStr}`
+            });
+            if (appState.transactions.length > 25) appState.transactions.pop();
+
+            const newLevelObj = calculateLevel(appState.balance);
+            appState.level = newLevelObj.level;
+            saveState();
+
+            playSound('coin');
+            const rect = event && event.currentTarget
+                ? event.currentTarget.getBoundingClientRect()
+                : document.getElementById('balance-container').getBoundingClientRect();
+            const fxX = rect.left + rect.width / 2;
+            const fxY = rect.top;
+
+            spawnSparks(fxX, fxY, 26, false);
+            spawnFloatingAmount(fxX, fxY, val, false);
+            triggerCompanionJump();
+
+            updateDashboardUI();
+
+            if (newLevelObj.level > oldLevel) {
+                setChibiExpression('rose', false, 6000);
+                setTimeout(() => showLevelUpModal(newLevelObj), 350);
+            } else {
+                setChibiExpression(val >= 500 ? 'cheer' : 'happy', false, 4000);
+                const cheerQuotes = customNote
+                    ? [
+                        `"บันทึกสลิป ${customNote} (+฿${val.toLocaleString()}) เรียบร้อย! หลักฐานความมุ่งมั่นชัดเจนสุดๆ!"`,
+                        `"ยอดสลิป +฿${val.toLocaleString()} เข้าระบบแล้วคู่หู! คลังแสงเราแข็งแกร่งขึ้นอีกขั้น!"`
+                    ]
+                    : [
+                        `"ฮ่าๆ เยี่ยมมาก! +฿${val.toLocaleString()} เข้าคลังเรียบร้อย วินัยนายสุดยอดจริงๆ!"`,
+                        `"เงินงอกเงยอีกแล้ว! อีกนิดเดียวก็จะถึงเป้าหมายของเดือนนี้แล้วนะ"`,
+                        `"ฝากเก่งแบบนี้ เดี๋ยวก็ได้เป็น Phantom Billionaire แน่นอน!"`
+                    ];
+                setCompanionSpeech(cheerQuotes[Math.floor(Math.random() * cheerQuotes.length)], `+฿${val.toLocaleString()}!`);
+            }
+        }
+
+        function spendMoneyTest() {
+            playSound('pout');
+            const deduct = Math.min(appState.balance, 100);
+            if (deduct > 0) {
+                appState.balance -= deduct;
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                const dateStr = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+                appState.transactions.unshift({
+                    id: Date.now(),
+                    amount: deduct,
+                    type: 'spend',
+                    timestamp: `${dateStr} ${timeStr}`
+                });
+                const newLevelObj = calculateLevel(appState.balance);
+                appState.level = newLevelObj.level;
+                saveState();
+                updateDashboardUI();
+
+                const rect = document.getElementById('balance-container').getBoundingClientRect();
+                spawnFloatingAmount(rect.left + rect.width / 2, rect.top, deduct, true);
+            }
+
+            setChibiExpression('pout', false, 4500);
+            triggerCompanionPoutShake();
+            setCompanionSpeech(`"ชิ... เผลอใช้เงินอีกแล้วนะ! อย่าเพิ่งวอกแวกสิ เป้าหมาย ฿${appState.monthlyGoal.toLocaleString()} กำลังรออยู่!"`, "งอนแล้วนะ!");
+        }
+
+        // Slip Recording & Duplicate Check Logic
+        function initSlipDateDefault() {
+            const dateInput = document.getElementById('slip-date-input');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().slice(0, 10);
+            }
+        }
+
+        function handleSlipDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('slip-dropzone').classList.add('border-crimson-500', 'bg-crimson-600/10');
+        }
+
+        function handleSlipDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('slip-dropzone').classList.remove('border-crimson-500', 'bg-crimson-600/10');
+        }
+
+        function handleSlipDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('slip-dropzone').classList.remove('border-crimson-500', 'bg-crimson-600/10');
+            const file = e.dataTransfer?.files?.[0];
+            if (file) readSlipImageFile(file);
+        }
+
+        function handleSlipFileSelect(e) {
+            const file = e.target.files?.[0];
+            if (file) readSlipImageFile(file);
+        }
+
+        function readSlipImageFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showSlipFeedback('กรุณาเลือกไฟล์รูปภาพสลิปโอนเงิน (JPG, PNG, WEBP)');
+                return;
+            }
+            if (file.size > 4 * 1024 * 1024) {
+                showSlipFeedback('ขนาดรูปสลิปใหญ่เกิน 4MB กรุณาเลือกรูปที่เล็กลง');
+                return;
+            }
+            hideSlipFeedback();
+            pendingSlipFileName = file.name;
+
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                pendingSlipDataUrl = ev.target.result;
+                const img = document.getElementById('slip-preview-img');
+                img.src = pendingSlipDataUrl;
+                document.getElementById('slip-upload-placeholder').classList.add('hidden');
+                document.getElementById('slip-preview-box').classList.remove('hidden');
+                playSound('click');
+                setChibiExpression('thinking', false, 3000);
+                setCompanionSpeech(`"อัปโหลดรูปสลิป ${escapeHtml(file.name)} แล้วนะ! กรอกยอดเงินแล้วยืนยันเข้ากระปุกได้เลย"`, "ตรวจสลิป");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearSlipForm(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            pendingSlipDataUrl = '';
+            pendingSlipFileName = '';
+            bypassDuplicateSlipOnce = false;
+            const fileInput = document.getElementById('slip-file-input');
+            if (fileInput) fileInput.value = '';
+            document.getElementById('slip-preview-img').src = '';
+            document.getElementById('slip-preview-box').classList.add('hidden');
+            document.getElementById('slip-upload-placeholder').classList.remove('hidden');
+            hideSlipFeedback();
+        }
+
+        function prefillSlipAmountFromQuick() {
+            playSound('click');
+            document.getElementById('slip-amount-input').value = 500;
+        }
+
+        function showSlipFeedback(msg) {
+            const el = document.getElementById('slip-feedback-msg');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function hideSlipFeedback() {
+            const el = document.getElementById('slip-feedback-msg');
+            el.textContent = '';
+            el.classList.add('hidden');
+        }
+
+        function findDuplicateSlip(amount, slipDate, note) {
+            const normalizedNote = (note || '').trim().toLowerCase();
+            return appState.slips.find(s =>
+                Number(s.amount) === Number(amount) &&
+                s.slipDate === slipDate &&
+                (s.note || '').trim().toLowerCase() === normalizedNote
+            );
+        }
+
+        function handleSlipSubmit(e) {
+            e.preventDefault();
+            const amountVal = parseFloat(document.getElementById('slip-amount-input').value);
+            const slipDate = document.getElementById('slip-date-input').value || new Date().toISOString().slice(0, 10);
+            const noteVal = document.getElementById('slip-note-input').value.trim();
+
+            if (!amountVal || amountVal <= 0) {
+                showSlipFeedback('กรุณาระบุยอดเงินในสลิปให้ถูกต้องก่อนบันทึก');
+                playSound('pout');
+                setChibiExpression('pout', false, 2500);
+                return;
+            }
+
+            if (!bypassDuplicateSlipOnce) {
+                const dup = findDuplicateSlip(amountVal, slipDate, noteVal);
+                if (dup) {
+                    bypassDuplicateSlipOnce = true;
+                    playSound('pout');
+                    setChibiExpression('thinking', false, 4000);
+                    showSlipFeedback(`พบสลิปยอด ฿${amountVal.toLocaleString()} วันที่ ${slipDate} ซ้ำกับรายการเดิม — กด "ยืนยันบันทึกสลิป" อีกครั้งหากต้องการบันทึกซ้ำ`);
+                    return;
+                }
+            }
+
+            bypassDuplicateSlipOnce = false;
+            hideSlipFeedback();
+
+            const slipRecord = {
+                id: Date.now(),
+                amount: amountVal,
+                slipDate: slipDate,
+                note: noteVal || (pendingSlipFileName ? `สลิป: ${pendingSlipFileName}` : 'โอนเงินออมทรัพย์'),
+                hasImage: Boolean(pendingSlipDataUrl),
+                recordedAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            appState.slips.unshift(slipRecord);
+            if (appState.slips.length > 20) appState.slips.pop();
+
+            document.getElementById('slip-amount-input').value = '';
+            document.getElementById('slip-note-input').value = '';
+            clearSlipForm();
+
+            depositMoney(amountVal, e, `สลิป (${slipRecord.note})`);
+            renderSlipHistory();
+        }
+
+        function renderSlipHistory() {
+            const listEl = document.getElementById('slip-history-list');
+            const countEl = document.getElementById('slip-history-count');
+            if (!listEl || !countEl) return;
+
+            countEl.textContent = `${appState.slips.length} สลิป`;
+            if (appState.slips.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-2 text-[11px] text-zinc-500">ยังไม่มีประวัติการบันทึกสลิป</div>`;
+                return;
+            }
+
+            listEl.innerHTML = appState.slips.slice(0, 6).map(s => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-obsidian/80 border border-white/5 text-xs gap-2">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-mono font-bold text-emerald-400">+฿${Number(s.amount).toLocaleString()}</span>
+                            <span class="text-[10px] font-mono text-zinc-500">${escapeHtml(s.slipDate)}</span>
+                            ${s.hasImage ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-crimson-600/20 text-crimson-300 font-mono">IMG</span>` : ''}
+                        </div>
+                        <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(s.note)}</p>
+                    </div>
+                    <span class="text-[10px] font-mono text-zinc-500 shrink-0">${escapeHtml(s.recordedAt || '')}</span>
+                </div>
+            `).join('');
+        }
+
+        function showLevelUpModal(levelObj) {
+            playSound('levelup');
+            const rect = document.getElementById('balance-container').getBoundingClientRect();
+            spawnSparks(rect.left + rect.width / 2, rect.top + 40, 44, true);
+
+            document.getElementById('levelup-title').textContent = `LEVEL ${levelObj.level}`;
+            document.getElementById('levelup-rank').textContent = levelObj.title;
+            document.getElementById('levelup-perk').textContent = levelObj.perk;
+
+            const modal = document.getElementById('levelup-modal');
+            const card = document.getElementById('levelup-card');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                card.classList.remove('scale-90', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 30);
+        }
+
+        function closeLevelUpModal() {
+            playSound('click');
+            const modal = document.getElementById('levelup-modal');
+            const card = document.getElementById('levelup-card');
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-90', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 250);
+        }
+
+        function updateDashboardUI() {
+            const levelObj = calculateLevel(appState.balance);
+            appState.level = levelObj.level;
+
+            document.getElementById('balance-display').textContent = `฿${appState.balance.toLocaleString()}`;
+            document.getElementById('goal-display').textContent = `฿${appState.monthlyGoal.toLocaleString()}`;
+            document.getElementById('level-badge').textContent = `LV.${levelObj.level} • ${levelObj.title}`;
+
+            const pct = Math.min(100, Math.round((appState.balance / Math.max(1, appState.monthlyGoal)) * 100));
+            document.getElementById('progress-percent-text').textContent = `${pct}%`;
+
+            const circumference = 251.2;
+            const offset = circumference - (pct / 100) * circumference;
+            document.getElementById('progress-ring-circle').style.strokeDashoffset = offset;
+
+            const roadmapEl = document.getElementById('roadmap-container');
+            roadmapEl.innerHTML = MISSION_TIERS.map(tier => {
+                const unlocked = appState.balance >= tier.threshold;
+                const isCurrent = levelObj.level === tier.level;
+                return `
+                    <div class="p-3 rounded-2xl border transition ${unlocked
+                        ? 'bg-obsidian/90 border-crimson-500/40'
+                        : 'bg-obsidian/40 border-white/5 opacity-65'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg font-mono text-xs font-bold flex items-center justify-center ${unlocked
+                                    ? 'bg-crimson-600 text-white'
+                                    : 'bg-steel text-zinc-500'}">${tier.level}</span>
+                                <div>
+                                    <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                                        <span>${tier.title}</span>
+                                        ${isCurrent ? '<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-crimson-500/20 text-crimson-300">ACTIVE</span>' : ''}
+                                    </div>
+                                    <p class="text-[11px] text-zinc-400">${tier.subtitle}</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-mono ${unlocked ? 'text-emerald-400 font-bold' : 'text-zinc-500'}">
+                                ฿${tier.threshold.toLocaleString()}
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-zinc-400 mt-1.5 pl-8">${tier.perk}</p>
+                    </div>
+                `;
+            }).join('');
+
+            const txList = document.getElementById('transaction-list');
+            document.getElementById('tx-count').textContent = `${appState.transactions.length} รายการ`;
+            if (appState.transactions.length === 0) {
+                txList.innerHTML = `<div class="text-center py-4 text-xs text-zinc-500">ยังไม่มีรายการฝากเงิน ลองกดปุ่ม +฿100 ด้านบนดูสิ!</div>`;
+            } else {
+                txList.innerHTML = appState.transactions.map(tx => {
+                    const isSpend = tx.type === 'spend';
+                    const labelText = isSpend ? 'เผลอใช้เงิน' : (tx.type === 'slip' ? 'บันทึกสลิปออม' : 'ฝากเงินออม');
+                    return `
+                        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-obsidian/70 border border-white/5 text-xs">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2 h-2 rounded-full shrink-0 ${isSpend ? 'bg-zinc-500' : 'bg-crimson-500'}"></span>
+                                <span class="text-zinc-300 truncate">${escapeHtml(labelText)}</span>
+                            </div>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <span class="text-[11px] text-zinc-500 font-mono">${tx.timestamp}</span>
+                                <span class="font-mono font-bold ${isSpend ? 'text-zinc-400' : 'text-emerald-400'}">
+                                    ${isSpend ? '-' : '+'}฿${tx.amount.toLocaleString()}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderSlipHistory();
+            renderStudioGrid();
+            lucide.createIcons();
+        }
+
+        function resetDemoData() {
+            playSound('click');
+            appState.balance = 0;
+            appState.level = 1;
+            appState.transactions = [];
+            appState.slips = [];
+            appState.wardrobe = { ...DEFAULT_STATE.wardrobe };
+            clearSlipForm();
+            saveState();
+            setChibiExpression('idle', false);
+            updateDashboardUI();
+            setCompanionSpeech(`"รีเซ็ตข้อมูลคลังแสงเรียบร้อย! มาเริ่มต้นสร้างตำนานบทใหม่กันเลย"`, "รีเซ็ตแล้ว");
+        }
+
+        // ==========================================
+        // 6. COMPANION EXPRESSIONS, MINDFULNESS & REMINDER
+        // ==========================================
+        function setCompanionSpeech(text, badgeLabel) {
+            const tag = document.getElementById('expression-tag');
+            if (tag && badgeLabel) tag.textContent = badgeLabel;
+            const chatFeed = document.getElementById('chat-feed');
+            if (!chatFeed || !text) return;
+            const bubble = document.createElement('div');
+            bubble.className = 'flex items-start gap-2.5';
+            bubble.innerHTML = `
+                <span class="px-2 py-1 rounded-lg bg-crimson-600 text-white font-mono text-[10px] font-bold shrink-0 mt-0.5">REN</span>
+                <div class="bg-obsidian border border-crimson-500/25 rounded-2xl rounded-tl-sm px-3.5 py-2 text-xs text-zinc-200 leading-relaxed">
+                    ${text}
+                </div>
+            `;
+            chatFeed.appendChild(bubble);
+            chatFeed.scrollTop = chatFeed.scrollHeight;
+        }
+
+        function triggerCompanionJump() {
+            const stage = document.getElementById('companion-stage');
+            if (!stage) return;
+            stage.classList.remove('chibi-jump');
+            void stage.offsetWidth;
+            stage.classList.add('chibi-jump');
+        }
+
+        function triggerCompanionPoutShake() {
+            const stage = document.getElementById('companion-stage');
+            if (!stage) return;
+            stage.classList.remove('chibi-pout-shake');
+            void stage.offsetWidth;
+            stage.classList.add('chibi-pout-shake');
+        }
+
+        function setChibiExpression(expr, playAudio = false, autoResetMs = 0) {
+            currentExpression = expr;
+            if (playAudio) playSound('click');
+            if (expressionResetTimer) {
+                clearTimeout(expressionResetTimer);
+                expressionResetTimer = null;
+            }
+
+            const browLeft = document.getElementById('brow-left');
+            const browRight = document.getElementById('brow-right');
+            const mouthPath = document.getElementById('mouth-path');
+            const armLeft = document.getElementById('arm-left');
+            const armRight = document.getElementById('arm-right');
+            const armsCrossed = document.getElementById('arms-crossed');
+            const propRose = document.getElementById('prop-rose');
+            const thinkingMark = document.getElementById('thinking-mark');
+            const tag = document.getElementById('expression-tag');
+
+            // Reset defaults
+            browLeft.setAttribute('d', 'M77 86 Q88 81 98 85');
+            browRight.setAttribute('d', 'M122 85 Q132 81 143 86');
+            mouthPath.setAttribute('d', 'M99 122 Q110 130 121 122');
+            armLeft.setAttribute('transform', '');
+            armRight.setAttribute('transform', '');
+            armsCrossed.classList.add('hidden');
+            armLeft.classList.remove('hidden');
+            armRight.classList.remove('hidden');
+            propRose.classList.add('hidden');
+            thinkingMark.classList.add('hidden');
+
+            let label = 'ยิ้มมั่นใจ';
+
+            if (expr === 'happy') {
+                label = 'หัวเราะดีใจ';
+                mouthPath.setAttribute('d', 'M97 119 Q110 136 123 119 Z');
+                armRight.setAttribute('transform', 'translate(0, -14)');
+            } else if (expr === 'rose') {
+                label = 'ถือดอกกุหลาบ';
+                propRose.classList.remove('hidden');
+                mouthPath.setAttribute('d', 'M99 122 Q110 129 121 122');
+            } else if (expr === 'thinking') {
+                label = 'ครุ่นคิด';
+                thinkingMark.classList.remove('hidden');
+                browLeft.setAttribute('d', 'M77 84 Q88 80 98 86');
+                browRight.setAttribute('d', 'M122 86 Q132 78 143 82');
+                mouthPath.setAttribute('d', 'M105 124 Q110 121 115 124');
+            } else if (expr === 'cheer') {
+                label = 'เชียร์สุดตัว';
+                armLeft.setAttribute('transform', 'translate(0, -24)');
+                armRight.setAttribute('transform', 'translate(0, -24)');
+                mouthPath.setAttribute('d', 'M96 118 Q110 138 124 118 Z');
+            } else if (expr === 'serious') {
+                label = 'มุ่งมั่นจริงจัง';
+                browLeft.setAttribute('d', 'M77 82 L99 88');
+                browRight.setAttribute('d', 'M143 82 L121 88');
+                mouthPath.setAttribute('d', 'M101 124 L119 124');
+            } else if (expr === 'pout') {
+                label = 'กอดอกงอน';
+                armLeft.classList.add('hidden');
+                armRight.classList.add('hidden');
+                armsCrossed.classList.remove('hidden');
+                browLeft.setAttribute('d', 'M77 83 L99 89');
+                browRight.setAttribute('d', 'M143 83 L121 89');
+                mouthPath.setAttribute('d', 'M102 126 Q110 120 118 126');
+            }
+
+            if (tag) tag.textContent = label;
+
+            if (autoResetMs > 0) {
+                expressionResetTimer = setTimeout(() => {
+                    setChibiExpression('idle', false, 0);
+                }, autoResetMs);
+            }
+        }
+
+        function openMindfulModal(mode = 'manual') {
+            mindfulContextMode = mode;
+            playSound('pout');
+
+            const remaining = Math.max(0, appState.monthlyGoal - appState.balance);
+            document.getElementById('mindful-current-bal').textContent = `฿${appState.balance.toLocaleString()}`;
+            document.getElementById('mindful-remain-goal').textContent = `฿${remaining.toLocaleString()}`;
+
+            const quotes = mode === 'spend'
+                ? [
+                    `"หยุดก่อนคู่หู! กำลังจะกดใช้เงิน (-฿100) ใช่ไหม? ของชิ้นนั้นจำเป็นจริงๆ หรือแค่อยากได้ชั่ววูบ?"`,
+                    `"อย่าเพิ่งหักคะแนนคลังแสงเลยนะ! ลองเบรกใจสัก 10 วินาที แล้วเปลี่ยนมาเก็บเข้ากระปุกแทนไหม?"`
+                ]
+                : [
+                    `"โหมดเตือนสติทำงาน! ถ้ากำลังไถฟีดแล้วอยากกดสั่งของฟุ่มเฟือย ให้ถามตัวเองก่อนว่า 'ถ้าไม่มีสิ่งนี้ ชีวิตยังโอเคไหม?'"`,
+                    `"มีสติไว้คู่หู! เงินทุกบาทที่เก็บไว้คือพลังให้เราอัปเลเวลได้ไวขึ้นนะ"`
+                ];
+
+            const chosenQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('mindful-quote').textContent = chosenQuote;
+            setChibiExpression(mode === 'spend' ? 'pout' : 'serious', false, 6000);
+            setCompanionSpeech(chosenQuote, "เตือนสติ!");
+            triggerCompanionPoutShake();
+
+            const modal = document.getElementById('mindful-modal');
+            const card = document.getElementById('mindful-card');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 20);
+        }
+
+        function closeMindfulModal() {
+            const modal = document.getElementById('mindful-modal');
+            const card = document.getElementById('mindful-card');
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 200);
+        }
+
+        function convertImpulseToSavings(amount) {
+            closeMindfulModal();
+            depositMoney(amount, null, 'เบรกใช้จ่ายฟุ่มเฟือย');
+            setChibiExpression('rose', false, 4500);
+            setCompanionSpeech(`"สุดยอด! เปลี่ยนใจไม่อุดหนุนของฟุ่มเฟือยแล้วโอน +฿${amount.toLocaleString()} เข้าคลังแทน เท่ขั้นสุด!"`, "เบรกสำเร็จ!");
+        }
+
+        function confirmSpendAfterMindful() {
+            closeMindfulModal();
+            spendMoneyTest();
+        }
+
+        function requestAiMindfulAdvice() {
+            closeMindfulModal();
+            processUserChat('ตอนนี้ฉันกำลังอยากใช้เงินฟุ่มเฟือย ช่วยเตือนสติและให้คำแนะนำแบบตรงประเด็นหน่อย');
+        }
+
+        function sendBrowserNotification(title, body) {
+            try {
+                if (!('Notification' in window)) return;
+                if (Notification.permission === 'granted') {
+                    new Notification(title, { body });
+                } else if (Notification.permission !== 'denied') {
+                    Notification.requestPermission().then(perm => {
+                        if (perm === 'granted') {
+                            new Notification(title, { body });
+                        }
+                    });
+                }
+            } catch (e) {
+                console.warn('Browser notification skipped:', e);
+            }
+        }
+
+        function updateReminderSettings() {
+            const input = document.getElementById('header-reminder-time');
+            if (!input || !input.value) return;
+            appState.reminder.time = input.value;
+            saveState();
+        }
+
+        function syncMobileReminderTime(val) {
+            if (!val) return;
+            appState.reminder.time = val;
+            const headerInput = document.getElementById('header-reminder-time');
+            if (headerInput) headerInput.value = val;
+            saveState();
+        }
+
+        function toggleReminderActive() {
+            playSound('click');
+            appState.reminder.enabled = !appState.reminder.enabled;
+            saveState();
+            updateReminderUI();
+        }
+
+        function updateReminderUI() {
+            const btn = document.getElementById('reminder-toggle-btn');
+            const headerInput = document.getElementById('header-reminder-time');
+            const mobileInput = document.getElementById('mobile-reminder-time');
+            if (headerInput) headerInput.value = appState.reminder.time || '20:00';
+            if (mobileInput) mobileInput.value = appState.reminder.time || '20:00';
+            if (btn) {
+                btn.textContent = appState.reminder.enabled ? 'ON' : 'OFF';
+                btn.className = `ml-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold transition ${appState.reminder.enabled
+                    ? 'bg-crimson-600 text-white'
+                    : 'bg-zinc-700 text-zinc-400'}`;
+            }
+        }
+
+        function dismissReminderBanner() {
+            const banner = document.getElementById('reminder-banner');
+            banner.classList.remove('translate-y-0', 'opacity-100');
+            banner.classList.add('-translate-y-36', 'opacity-0');
+        }
+
+        let bannerTimeout = null;
+        function triggerReminderNotification(isManualTest = false) {
+            playSound('alert');
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
+            }
+
+            const banner = document.getElementById('reminder-banner');
+            const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('reminder-banner-tag').textContent = isManualTest ? 'MINDFULNESS & MISSION' : 'DAILY MISSION';
+            document.getElementById('reminder-banner-time').textContent = isManualTest ? `TEST • ${nowStr}` : appState.reminder.time;
+
+            const msgs = [
+                `"ได้เวลาเติมเสบียงเข้า Crimson Vault แล้ว! วันนี้หยอดกระปุกสัก +฿100 ไหม?"`,
+                `"ภารกิจออมเงินรายวันมาถึงแล้วคู่หู! อย่าปล่อยให้ยอดออมหยุดนิ่งล่ะ!"`,
+                `"เป้าหมาย ฿${appState.monthlyGoal.toLocaleString()} กำลังรออยู่ มาอัปเลเวลกันเถอะ!"`
+            ];
+            const chosen = msgs[Math.floor(Math.random() * msgs.length)];
+            document.getElementById('reminder-banner-text').textContent = chosen;
+            sendBrowserNotification('CRIMSON VAULT // แจ้งเตือนจาก REN', chosen.replace(/"/g, ''));
+
+            setChibiExpression('cheer', false, 5000);
+            setCompanionSpeech(chosen, "แจ้งเตือน!");
+            triggerCompanionJump();
+
+            banner.classList.remove('-translate-y-36', 'opacity-0');
+            banner.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(bannerTimeout);
+            bannerTimeout = setTimeout(dismissReminderBanner, 6500);
+        }
+
+        setInterval(() => {
+            if (!appState.reminder.enabled) return;
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const currentHHMM = `${hh}:${mm}`;
+            const todayKey = now.toISOString().slice(0, 10);
+
+            if (currentHHMM === appState.reminder.time && appState.reminder.lastTriggeredDate !== todayKey) {
+                appState.reminder.lastTriggeredDate = todayKey;
+                saveState();
+                triggerReminderNotification(false);
+            }
+        }, 20000);
+
+        // ==========================================
+        // 7. WARDROBE & HAIR STUDIO LOGIC
+        // ==========================================
+        function switchStudioTab(tab) {
+            playSound('click');
+            currentStudioTab = tab;
+            document.querySelectorAll('.studio-tab').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = `studio-tab py-1.5 px-2 rounded-lg text-[11px] font-semibold transition ${active
+                    ? 'bg-crimson-600 text-white'
+                    : 'text-zinc-400 hover:text-white'}`;
+            });
+            renderStudioGrid();
+        }
+
+        function renderStudioGrid() {
+            const grid = document.getElementById('studio-options-grid');
+            if (!grid) return;
+            const items = STUDIO_ITEMS[currentStudioTab] || [];
+            const selectedId = appState.wardrobe[currentStudioTab];
+
+            grid.innerHTML = items.map(item => {
+                const unlocked = appState.level >= item.reqLevel;
+                const active = selectedId === item.id;
+                return `
+                    <button onclick="selectWardrobeItem('${currentStudioTab}', '${item.id}', ${item.reqLevel})"
+                        class="p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${active
+                            ? 'bg-crimson-600/20 border-crimson-500 text-white'
+                            : unlocked
+                                ? 'bg-carbon hover:bg-steel border-white/10 text-zinc-200'
+                                : 'bg-obsidian/50 border-white/5 text-zinc-500'}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            ${item.color ? `<span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background:${item.color}"></span>` : ''}
+                            <span class="text-xs font-medium truncate">${item.label}</span>
+                        </div>
+                        <span class="text-[10px] font-mono shrink-0 ${unlocked ? 'text-crimson-400' : 'text-zinc-500'}">
+                            ${active ? 'ACTIVE' : (unlocked ? 'ใช้ได้' : `LV.${item.reqLevel}`)}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            applyWardrobeToSvg();
+        }
+
+        function selectWardrobeItem(category, id, reqLevel) {
+            if (appState.level < reqLevel) {
+                playSound('pout');
+                setChibiExpression('pout', false, 3000);
+                setCompanionSpeech(`"ไอเทมนี้ต้องถึง Level ${reqLevel} ก่อนนะ! เก็บเงินเพิ่มอีกนิดเดี๋ยวปลดล็อกแน่นอน"`, `ต้อง LV.${reqLevel}`);
+                return;
+            }
+            playSound('click');
+            appState.wardrobe[category] = id;
+            saveState();
+            renderStudioGrid();
+            setChibiExpression('happy', false, 2600);
+        }
+
+        function applyWardrobeToSvg() {
+            const { hairstyle, haircolor, outfit, accessory, aura } = appState.wardrobe;
+
+            const colorMap = {
+                obsidian: { main: '#18181b', stroke: '#09090b', highlight: '#3f3f46' },
+                crimson: { main: '#b91c1c', stroke: '#450a0a', highlight: '#f87171' },
+                silver: { main: '#cbd5e1', stroke: '#475569', highlight: '#f8fafc' },
+                gold: { main: '#eab308', stroke: '#713f12', highlight: '#fef08a' }
+            };
+            const palette = colorMap[haircolor] || colorMap.obsidian;
+
+            const hairBackPath = document.querySelector('#hair-back path');
+            const hairBangsPath = document.getElementById('hair-bangs-path');
+            const hairHighlight = document.querySelector('#hair-front path:nth-child(2)');
+
+            if (hairBackPath) hairBackPath.setAttribute('fill', palette.main);
+            if (hairBangsPath) {
+                hairBangsPath.setAttribute('fill', palette.main);
+                hairBangsPath.setAttribute('stroke', palette.stroke);
+
+                if (hairstyle === 'spiky') {
+                    hairBangsPath.setAttribute('d', 'M60 86 L56 54 L76 62 L84 26 L102 52 L110 20 L122 50 L142 28 L146 62 L164 54 L160 86 C146 72, 134 68, 110 74 C86 68, 74 72, 60 86 Z');
+                } else if (hairstyle === 'messy') {
+                    hairBangsPath.setAttribute('d', 'M60 88 C56 48, 86 28, 112 28 C138 28, 164 48, 160 88 L146 74 L134 84 L120 68 L106 83 L92 68 L76 82 Z');
+                } else if (hairstyle === 'sleek') {
+                    hairBangsPath.setAttribute('d', 'M64 84 C64 48, 88 30, 110 30 C132 30, 156 48, 156 84 C140 72, 124 68, 110 72 C96 68, 80 72, 64 84 Z');
+                } else {
+                    hairBangsPath.setAttribute('d', 'M62 86 C60 46, 88 26, 110 26 C132 26, 160 46, 158 86 C151 71, 141 64, 132 76 C126 62, 116 58, 110 68 C104 58, 94 62, 88 76 C79 64, 69 71, 62 86 Z');
+                }
+            }
+            if (hairHighlight) hairHighlight.setAttribute('stroke', palette.highlight);
+
+            const jacketEl = document.getElementById('outfit-jacket');
+            if (jacketEl) {
+                jacketEl.classList.toggle('hidden', outfit === 'vest');
+            }
+
+            const glassesEl = document.getElementById('accessory-glasses');
+            const maskEl = document.getElementById('accessory-mask');
+            if (glassesEl) glassesEl.classList.toggle('hidden', accessory !== 'glasses');
+            if (maskEl) maskEl.classList.toggle('hidden', accessory !== 'mask');
+
+            const auraGroup = document.getElementById('chibi-aura-group');
+            const auraRing = document.getElementById('chibi-aura-ring');
+            if (auraGroup && auraRing) {
+                if (aura === 'none') {
+                    auraGroup.classList.add('hidden');
+                } else {
+                    auraGroup.classList.remove('hidden');
+                    auraRing.setAttribute('stroke', aura === 'gold' ? '#facc15' : '#ef4444');
+                }
+            }
+        }
+
+        // ==========================================
+        // 8. GEMINI API AI ADVISOR CHAT
+        // ==========================================
+        function sendQuickPrompt(text) {
+            processUserChat(text);
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text || isAiGenerating) return;
+            input.value = '';
+            processUserChat(text);
+        }
+
+        function clearChatMessages() {
+            playSound('click');
+            chatHistory = [];
+            const feed = document.getElementById('chat-feed');
+            feed.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <span class="px-2 py-1 rounded-lg bg-crimson-600 text-white font-mono text-[10px] font-bold shrink-0 mt-0.5">REN</span>
+                    <div class="bg-obsidian border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-sm text-zinc-200 leading-relaxed">
+                        เริ่มบทสนทนาใหม่เรียบร้อย! ยอดออมปัจจุบันอยู่ที่ <strong class="text-crimson-400 font-mono">฿${appState.balance.toLocaleString()}</strong> มีอะไรให้ช่วยไหม?
+                    </div>
+                </div>
+            `;
+        }
+
+        function appendChatBubble(sender, text, isLoading = false) {
+            const feed = document.getElementById('chat-feed');
+            const id = isLoading ? 'ai-loading-bubble' : `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            const wrap = document.createElement('div');
+            wrap.id = id;
+            wrap.className = `flex items-start gap-2.5 ${sender === 'user' ? 'justify-end' : ''}`;
+
+            if (sender === 'user') {
+                wrap.innerHTML = `
+                    <div class="bg-crimson-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs sm:text-sm max-w-[82%] shadow-[0_4px_16px_rgba(220,38,38,0.3)]">
+                        ${escapeHtml(text)}
+                    </div>
+                `;
+            } else {
+                wrap.innerHTML = `
+                    <span class="px-2 py-1 rounded-lg bg-crimson-600 text-white font-mono text-[10px] font-bold shrink-0 mt-0.5">REN</span>
+                    <div class="bg-obsidian border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-sm text-zinc-200 leading-relaxed max-w-[85%]">
+                        ${isLoading ? '<span class="animate-pulse text-crimson-400 font-mono">กำลังคิดคำตอบ...</span>' : escapeHtml(text).replace(/\n/g, '<br>')}
+                    </div>
+                `;
+            }
+
+            feed.appendChild(wrap);
+            feed.scrollTop = feed.scrollHeight;
+            return id;
+        }
+
+        async function fetchGeminiWithBackoff(payload, maxRetries = 3) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) {
+                        if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
+                            await new Promise(r => setTimeout(r, delay));
+                            delay *= 2;
+                            continue;
+                        }
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                    return await res.json();
+                } catch (err) {
+                    if (attempt < maxRetries) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                    } else {
+                        throw err;
+                    }
+                }
+            }
+        }
+
+        async function processUserChat(userText) {
+            if (isAiGenerating) return;
+            isAiGenerating = true;
+            playSound('click');
+
+            appendChatBubble('user', userText);
+            const loadingId = appendChatBubble('ai', '', true);
+            setChibiExpression('thinking', false, 0);
+
+            const levelObj = calculateLevel(appState.balance);
+            const remaining = Math.max(0, appState.monthlyGoal - appState.balance);
+            const latestSlip = appState.slips[0];
+            const slipSummary = latestSlip
+                ? `สลิปล่าสุด: +฿${Number(latestSlip.amount).toLocaleString()} (${latestSlip.note || 'โอนออม'}) วันที่ ${latestSlip.slipDate}`
+                : 'ยังไม่มีสลิปล่าสุด';
+
+            const systemPrompt = `คุณคือ "REN" คู่หูจิบิสุดเท่ในชุดสูทดำเชิ้ตแดงของแอปเก็บเงิน CRIMSON VAULT
+นิสัย: พูดคุยเป็นกันเอง เหมือนเพื่อนสนิทและที่ปรึกษาทางการเงินที่เท่ มั่นใจ คอยให้กำลังใจและเตือนสติอย่างสร้างสรรค์ ใช้ภาษาไทยที่เป็นธรรมชาติ กระชับ ไม่เยิ่นเย้อ
+ข้อมูลผู้ใช้ปัจจุบัน:
+- ยอดเงินออมสะสมเดือนนี้: ฿${appState.balance.toLocaleString()}
+- เป้าหมายรายเดือน: ฿${appState.monthlyGoal.toLocaleString()} (ขาดอีก ฿${remaining.toLocaleString()})
+- เลเวลปัจจุบัน: Lv.${levelObj.level} (${levelObj.title})
+- ${slipSummary}`;
+
+            chatHistory.push({
+                role: 'user',
+                parts: [{ text: userText }]
+            });
+            if (chatHistory.length > 10) {
+                chatHistory = chatHistory.slice(chatHistory.length - 10);
+            }
+
+            try {
+                const data = await fetchGeminiWithBackoff({
+                    contents: chatHistory,
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                });
+
+                const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
+                    || 'ตอนนี้สัญญาณคลังแสงติดขัดนิดหน่อย แต่จำไว้ว่าทุกบาทที่เก็บคือชัยชนะของนายนะ!';
+
+                chatHistory.push({
+                    role: 'model',
+                    parts: [{ text: replyText }]
+                });
+
+                const loadEl = document.getElementById(loadingId);
+                if (loadEl) loadEl.remove();
+
+                appendChatBubble('ai', replyText);
+                setChibiExpression('happy', false, 4000);
+            } catch (err) {
+                const loadEl = document.getElementById(loadingId);
+                if (loadEl) loadEl.remove();
+                appendChatBubble('ai', 'เชื่อมต่อ AI ไม่สำเร็จชั่วคราว ลองส่งข้อความอีกครั้ง หรือฝากเงินต่อเพื่ออัปเลเวลได้เลย!');
+                setChibiExpression('pout', false, 3000);
+            } finally {
+                isAiGenerating = false;
+            }
+        }
+
+        // ==========================================
+        // 9. INITIALIZATION
+        // ==========================================
+        window.onload = function() {
+            lucide.createIcons();
+            initSlipDateDefault();
+            updateSoundUI();
+            updateReminderUI();
+            setChibiExpression('idle', false);
+            updateDashboardUI();
+            animateCanvases();
+
+            const initBalEl = document.getElementById('chat-init-balance');
+            if (initBalEl) {
+                initBalEl.textContent = `฿${appState.balance.toLocaleString()}`;
+            }
+        };
+    </script>
+</body>
+</html>
